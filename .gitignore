@@ -1,0 +1,6 @@
+build/
+data/
+__pycache__/
+*.pyc
+flowgraphs/adsb_from_recording.py
+results/decoded.jsonl
