@@ -1,0 +1,71 @@
+options:
+  parameters:
+    author: Dhruval Potla
+    category: '[GRC Hier Blocks]'
+    copyright: 'GPL-3.0-or-later'
+    description: Decode ADS-B / Mode S from a recorded RTL-SDR capture (uint8 I/Q, 2 MS/s, 1090 MHz)
+    generate_options: no_gui
+    id: adsb_from_recording
+    run: 'True'
+    run_options: run
+    title: What the plane overhead said (ADS-B from a recording)
+  states: {coordinate: [8, 8], rotation: 0, state: enabled}
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters: {comment: 'RTL-SDR capture rate; the demod needs exactly 2 MS/s', value: '2000000'}
+  states: {coordinate: [200, 12], rotation: 0, state: enabled}
+- name: in_file
+  id: parameter
+  parameters: {comment: '', hide: none, label: Recording (uint8 I/Q), short_id: i, type: str, value: data/recording.bin}
+  states: {coordinate: [320, 12], rotation: 0, state: enabled}
+- name: out_file
+  id: parameter
+  parameters: {comment: '', hide: none, label: Decoded JSON lines, short_id: o, type: str, value: results/decoded.jsonl}
+  states: {coordinate: [480, 12], rotation: 0, state: enabled}
+- name: threshold_db
+  id: parameter
+  parameters: {comment: '', hide: none, label: Preamble threshold (dB), short_id: t, type: eng_float, value: '6.0'}
+  states: {coordinate: [660, 12], rotation: 0, state: enabled}
+- name: blocks_file_source_0
+  id: blocks_file_source
+  parameters: {begin_tag: pmt.PMT_NIL, comment: 'rtl_sdr writes unsigned bytes I,Q,I,Q...', file: in_file, length: '0', offset: '0', repeat: 'False', type: byte, vlen: '1'}
+  states: {coordinate: [16, 140], rotation: 0, state: enabled}
+- name: blocks_uchar_to_float_0
+  id: blocks_uchar_to_float
+  parameters: {comment: ''}
+  states: {coordinate: [220, 160], rotation: 0, state: enabled}
+- name: blocks_deinterleave_0
+  id: blocks_deinterleave
+  parameters: {blocksize: '1', comment: 'split I and Q', num_streams: '2', type: float, vlen: '1'}
+  states: {coordinate: [380, 150], rotation: 0, state: enabled}
+- name: blocks_float_to_complex_0
+  id: blocks_float_to_complex
+  parameters: {comment: '', vlen: '1'}
+  states: {coordinate: [540, 150], rotation: 0, state: enabled}
+- name: blocks_add_const_vxx_0
+  id: blocks_add_const_vxx
+  parameters: {comment: 'remove the 127.5 ADC offset', const: '-127.5-127.5j', type: complex, vlen: '1'}
+  states: {coordinate: [720, 160], rotation: 0, state: enabled}
+- name: overhead_ppm_demod_0
+  id: overhead_ppm_demod
+  parameters: {comment: 'own OoT block', samp_rate: samp_rate, threshold_db: threshold_db}
+  states: {coordinate: [900, 156], rotation: 0, state: enabled}
+- name: overhead_modes_decoder_0
+  id: overhead_modes_decoder
+  parameters: {comment: 'own OoT block', out_path: out_file}
+  states: {coordinate: [1100, 156], rotation: 0, state: enabled}
+
+connections:
+- [blocks_file_source_0, '0', blocks_uchar_to_float_0, '0']
+- [blocks_uchar_to_float_0, '0', blocks_deinterleave_0, '0']
+- [blocks_deinterleave_0, '0', blocks_float_to_complex_0, '0']
+- [blocks_deinterleave_0, '1', blocks_float_to_complex_0, '1']
+- [blocks_float_to_complex_0, '0', blocks_add_const_vxx_0, '0']
+- [blocks_add_const_vxx_0, '0', overhead_ppm_demod_0, '0']
+- [overhead_ppm_demod_0, frames, overhead_modes_decoder_0, frames]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
