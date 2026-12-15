@@ -1,0 +1,33 @@
+id: overhead_modes_decoder
+label: Mode S Decoder
+category: '[overhead]'
+
+templates:
+  imports: from gnuradio import overhead
+  make: overhead.modes_decoder(${out_path})
+
+parameters:
+- id: out_path
+  label: JSON lines file
+  dtype: string
+  default: ''
+
+inputs:
+- label: frames
+  domain: message
+  id: frames
+
+outputs:
+- label: decoded
+  domain: message
+  id: decoded
+  optional: true
+
+documentation: |-
+  Decodes Mode S frames from 'Mode S PPM Demod': identity (callsign), barometric altitude,
+  position (CPR even/odd pairs, then local CPR), ground speed, track and vertical rate,
+  squawk, plus selected altitude and pressure setting (Comm-B BDS 4,0, marked inferred).
+  Publishes one PMT dict per frame on 'decoded'. If a file name is given, writes one JSON line
+  per frame and a per-aircraft summary in <file>.summary.json when the flowgraph stops.
+
+file_format: 1

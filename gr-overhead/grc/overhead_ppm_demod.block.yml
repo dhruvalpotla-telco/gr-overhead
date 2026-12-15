@@ -1,0 +1,37 @@
+id: overhead_ppm_demod
+label: Mode S PPM Demod
+category: '[overhead]'
+
+templates:
+  imports: from gnuradio import overhead
+  make: overhead.ppm_demod(${samp_rate}, ${threshold_db})
+
+parameters:
+- id: samp_rate
+  label: Sample Rate
+  dtype: real
+  default: 2e6
+- id: threshold_db
+  label: Preamble Threshold (dB)
+  dtype: real
+  default: '6.0'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+
+outputs:
+- label: frames
+  domain: message
+  id: frames
+  optional: true
+
+documentation: |-
+  Finds Mode S / ADS-B bursts (1090 MHz) in complex baseband sampled at exactly 2 MS/s.
+  Detects the 8 us preamble, slices the 1 Mbit/s pulse-position bits, checks the CRC-24
+  and publishes one PMT dict per message on the 'frames' port
+  (sample, time_s, hex, df, crc_residual, signal, noise).
+  DF17/18 frames that fail the CRC are dropped.
+
+file_format: 1
