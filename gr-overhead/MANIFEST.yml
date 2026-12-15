@@ -1,0 +1,24 @@
+title: gr-overhead
+version: 1.0
+brief: Mode S / ADS-B (1090 MHz) demodulator and decoder blocks for recorded or live 2 MS/s I/Q
+tags:
+  - sdr
+  - ads-b
+  - mode-s
+  - aviation
+  - 1090 MHz
+author:
+  - Dhruval Potla
+copyright_owner:
+  - Dhruval Potla
+license: GPL-3.0-or-later
+gr_supported_version:
+  - 3.10
+repo: https://github.com/dhruvalpotla-telco/gr-overhead
+website:
+description: |-
+  Two Python blocks: a 2 MS/s pulse-position demodulator with preamble detection,
+  CRC-24 check and single-bit repair, and a message decoder for identity, altitude,
+  CPR position, velocity, squawk and autopilot target. Built and tested on a public
+  CC BY 4.0 recording from Porto (doi:10.5281/zenodo.23342598).
+file_format: 1
